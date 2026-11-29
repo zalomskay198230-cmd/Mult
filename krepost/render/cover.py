@@ -1,9 +1,11 @@
 """обложка «Крепости» поверх арта: «КРЕПОСТЬ» + красная плашка «ДЕНЬ N».
-python3 cover.py <арт> <N> <out.png>"""
+python3 cover.py <арт> <N> <out.png> [название] [ДЕНЬ|ЧАСТЬ]"""
 import sys
 from PIL import Image, ImageDraw, ImageFont
 FB = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 src, n, out = sys.argv[1], sys.argv[2], sys.argv[3]
+TITLE = sys.argv[4] if len(sys.argv) > 4 else "КРЕПОСТЬ"
+LABEL = sys.argv[5] if len(sys.argv) > 5 else "ДЕНЬ"
 img = Image.open(src).convert("RGB")
 W, H = img.size
 s = W / 720
@@ -13,12 +15,12 @@ for y in range(int(H * .3)):
     gd.line([0, y, W, y], fill=int(175 * (1 - y / (H * .3))))
 img.paste((0, 0, 0), (0, 0), grad)
 d = ImageDraw.Draw(img)
-txt, size = "КРЕПОСТЬ", 132
+txt, size = TITLE, 132
 f = ImageFont.truetype(FB, int(size * s))
 while f.getlength(txt) > W * .9:
     size -= 4; f = ImageFont.truetype(FB, int(size * s))
 d.text(((W - f.getlength(txt)) / 2, 80 * s), txt, font=f, fill=(244, 238, 228), stroke_width=int(9 * s), stroke_fill=(12, 10, 10))
-f = ImageFont.truetype(FB, int(38 * s)); lab = f"ДЕНЬ {n}"
+f = ImageFont.truetype(FB, int(38 * s)); lab = f"{LABEL} {n}"
 w = f.getlength(lab) + 52 * s
 y0 = 250 * s
 for x0, x1 in ((W / 2 - w / 2 - 130 * s, W / 2 - w / 2 - 14 * s), (W / 2 + w / 2 + 14 * s, W / 2 + w / 2 + 130 * s)):

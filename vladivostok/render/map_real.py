@@ -5,7 +5,7 @@ import sys, math, random, os, subprocess, tempfile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
-OUTP = sys.argv[1]
+OUTP = sys.argv[1] if len(sys.argv) > 1 else "x.mp4"
 DUR = float(sys.argv[2]) if len(sys.argv) > 2 else 5.0
 W, H, FPS = 720, 1280, 24
 FB = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
@@ -149,14 +149,15 @@ def audio(path):
     (np.tanh(mix * 1.2) * .8).astype(np.float32).tofile(path)
 
 
-tmp = tempfile.mkdtemp()
-for i in range(int(DUR * FPS)):
-    frame(i).save(os.path.join(tmp, f"{i:05d}.png"))
-audio(os.path.join(tmp, "a.f32"))
-subprocess.check_call(["ffmpeg", "-nostdin", "-y", "-v", "error", "-framerate", str(FPS), "-i", os.path.join(tmp, "%05d.png"),
-                       "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", os.path.join(tmp, "a.f32"),
-                       "-c:v", "libx264", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", OUTP])
-for f in os.listdir(tmp):
-    os.remove(os.path.join(tmp, f))
-os.rmdir(tmp)
-print("готово:", OUTP)
+if __name__ == "__main__":
+    tmp = tempfile.mkdtemp()
+    for i in range(int(DUR * FPS)):
+        frame(i).save(os.path.join(tmp, f"{i:05d}.png"))
+    audio(os.path.join(tmp, "a.f32"))
+    subprocess.check_call(["ffmpeg", "-nostdin", "-y", "-v", "error", "-framerate", str(FPS), "-i", os.path.join(tmp, "%05d.png"),
+                           "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", os.path.join(tmp, "a.f32"),
+                           "-c:v", "libx264", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", OUTP])
+    for f in os.listdir(tmp):
+        os.remove(os.path.join(tmp, f))
+    os.rmdir(tmp)
+    print("готово:", OUTP)

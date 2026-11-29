@@ -6,7 +6,7 @@ import flatworld as FW
 from flatworld import SD, chibi, OUT
 from PIL import Image, ImageDraw, ImageFilter, ImageChops, ImageFont
 
-OUTD = sys.argv[1]
+OUTD = sys.argv[1] if len(sys.argv) > 1 else "."
 W, H, K = 720, 1280, 2
 FB = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 FW.CHAR["vlad"] = dict(skin=(234, 190, 156), hair=(36, 30, 28), top=(52, 70, 96), pants=(44, 46, 54), shoes=(230, 230, 232),
@@ -125,58 +125,59 @@ def caption(img, txt, y=150, size=58, col=(244, 238, 228)):
     d.text(((W - f.getlength(txt)) / 2, y), txt, font=f, fill=col, stroke_width=6, stroke_fill=(10, 10, 12))
 
 
-# --- кадр 1: сопка-остров с домом и вышкой ---
-img = Image.new("RGB", (W * K, H * K))
-d = SD(img, 0, 0, K)
-sky(d)
-for x0, w_, h_ in ((40, 90, 40), (600, 120, 50)):   # далёкие острова-сопки
-    d.ellipse([x0, 840 - h_, x0 + w_, 840 + h_], fill=(50, 56, 72))
-HILLY = lambda x: 900 - 236 * (1.0 if abs(x - 360) < 225 else math.exp(-((abs(x - 360) - 225) / 85) ** 2))
-hill = [(x, HILLY(x)) for x in range(-20, W + 40, 10)]
-d.polygon(hill + [(W + 40, H), (-20, H)], fill=(60, 74, 62))
-for x in (40, 70, 100, 620, 650, 680):   # кусты на склонах
-    y = HILLY(x)
-    d.ellipse([x - 22, y - 16, x + 22, y + 14], fill=(48, 64, 52))
-tip = tower(d, 545, 666, 320, .85)
-domik(d, 220, 664, .85)
-chibi(d, "vlad", 440, 666, .6, 0, "neutral", -1)   # герой во дворе
-sea(d, 840)
-img = img.resize((W, H), Image.LANCZOS)
-glow(img, (tip[0], tip[1]), 26, (255, 40, 30), 1.0)   # красный огонь на вышке
-glow(img, (258, 612), 30, (255, 200, 120), .5)
-rain(img)
-caption(img, "ОРЛИНОЕ ГНЕЗДО", y=110)
-d2 = ImageDraw.Draw(img)
-f = ImageFont.truetype(FB, 30)
-d2.rounded_rectangle([W / 2 - 150, 192, W / 2 + 150, 242], radius=25, fill=(150, 30, 30), outline=(10, 10, 12), width=3)
-d2.text((W / 2 - f.getlength("ТЕПЕРЬ ОСТРОВ") / 2, 200), "ТЕПЕРЬ ОСТРОВ", font=f, fill=(255, 255, 255))
-img.save(os.path.join(OUTD, "kadr1_ostrov.png"))
+if __name__ == "__main__":
+    # --- кадр 1: сопка-остров с домом и вышкой ---
+    img = Image.new("RGB", (W * K, H * K))
+    d = SD(img, 0, 0, K)
+    sky(d)
+    for x0, w_, h_ in ((40, 90, 40), (600, 120, 50)):   # далёкие острова-сопки
+        d.ellipse([x0, 840 - h_, x0 + w_, 840 + h_], fill=(50, 56, 72))
+    HILLY = lambda x: 900 - 236 * (1.0 if abs(x - 360) < 225 else math.exp(-((abs(x - 360) - 225) / 85) ** 2))
+    hill = [(x, HILLY(x)) for x in range(-20, W + 40, 10)]
+    d.polygon(hill + [(W + 40, H), (-20, H)], fill=(60, 74, 62))
+    for x in (40, 70, 100, 620, 650, 680):   # кусты на склонах
+        y = HILLY(x)
+        d.ellipse([x - 22, y - 16, x + 22, y + 14], fill=(48, 64, 52))
+    tip = tower(d, 545, 666, 320, .85)
+    domik(d, 220, 664, .85)
+    chibi(d, "vlad", 440, 666, .6, 0, "neutral", -1)   # герой во дворе
+    sea(d, 840)
+    img = img.resize((W, H), Image.LANCZOS)
+    glow(img, (tip[0], tip[1]), 26, (255, 40, 30), 1.0)   # красный огонь на вышке
+    glow(img, (258, 612), 30, (255, 200, 120), .5)
+    rain(img)
+    caption(img, "ОРЛИНОЕ ГНЕЗДО", y=110)
+    d2 = ImageDraw.Draw(img)
+    f = ImageFont.truetype(FB, 30)
+    d2.rounded_rectangle([W / 2 - 150, 192, W / 2 + 150, 242], radius=25, fill=(150, 30, 30), outline=(10, 10, 12), width=3)
+    d2.text((W / 2 - f.getlength("ТЕПЕРЬ ОСТРОВ") / 2, 200), "ТЕПЕРЬ ОСТРОВ", font=f, fill=(255, 255, 255))
+    img.save(os.path.join(OUTD, "kadr1_ostrov.png"))
 
-# --- кадр 2: герой во дворе у дома, за забором — море, рядом вышка ---
-img = Image.new("RGB", (W * K, H * K))
-d = SD(img, 0, 0, K)
-sky(d, (24, 28, 40), (90, 96, 116))
-sea(d, 700, 1.0)
-for x0, y0 in ((60, 690), (420, 700), (600, 690)):   # торчащие из воды крыши
-    d.rectangle([x0, y0 - 30, x0 + 90, y0 + 10], fill=(110, 100, 96), outline=OUT, width=3)
-d.polygon([(0, 1280), (0, 860), (W, 880), (W, 1280)], fill=(70, 90, 64))      # двор, трава
-tip = tower(d, 610, 880, 720, 1.3)
-top = domik(d, -60, 880, 1.7)
-d.rectangle([0, 1000, W, 1280], fill=(84, 76, 66))      # тропинка/земля у крыльца
-chibi(d, "vlad", 420, 1120, 2.6, .2, "neutral", -1)
-img = img.resize((W, H), Image.LANCZOS)
-glow(img, (tip[0], tip[1]), 30, (255, 40, 30), 1.0)
-rain(img, seed=2)
-img.save(os.path.join(OUTD, "kadr2_krysha.png"))
+    # --- кадр 2: герой во дворе у дома, за забором — море, рядом вышка ---
+    img = Image.new("RGB", (W * K, H * K))
+    d = SD(img, 0, 0, K)
+    sky(d, (24, 28, 40), (90, 96, 116))
+    sea(d, 700, 1.0)
+    for x0, y0 in ((60, 690), (420, 700), (600, 690)):   # торчащие из воды крыши
+        d.rectangle([x0, y0 - 30, x0 + 90, y0 + 10], fill=(110, 100, 96), outline=OUT, width=3)
+    d.polygon([(0, 1280), (0, 860), (W, 880), (W, 1280)], fill=(70, 90, 64))      # двор, трава
+    tip = tower(d, 610, 880, 720, 1.3)
+    top = domik(d, -60, 880, 1.7)
+    d.rectangle([0, 1000, W, 1280], fill=(84, 76, 66))      # тропинка/земля у крыльца
+    chibi(d, "vlad", 420, 1120, 2.6, .2, "neutral", -1)
+    img = img.resize((W, H), Image.LANCZOS)
+    glow(img, (tip[0], tip[1]), 30, (255, 40, 30), 1.0)
+    rain(img, seed=2)
+    img.save(os.path.join(OUTD, "kadr2_krysha.png"))
 
-# --- кадр 3: крупный план ---
-img = Image.new("RGB", (W * K, H * K))
-d = SD(img, 0, 0, K)
-sky(d, (30, 34, 48), (80, 88, 108))
-sea(d, 820, 2.0)
-tower(d, 560, 1280, 1300, 2.0)
-chibi(d, "vlad", 330, 1700, 7.0, .4, "angry", 1)
-img = img.resize((W, H), Image.LANCZOS)
-rain(img, seed=3)
-img.save(os.path.join(OUTD, "kadr3_krupno.png"))
-print("ok")
+    # --- кадр 3: крупный план ---
+    img = Image.new("RGB", (W * K, H * K))
+    d = SD(img, 0, 0, K)
+    sky(d, (30, 34, 48), (80, 88, 108))
+    sea(d, 820, 2.0)
+    tower(d, 560, 1280, 1300, 2.0)
+    chibi(d, "vlad", 330, 1700, 7.0, .4, "angry", 1)
+    img = img.resize((W, H), Image.LANCZOS)
+    rain(img, seed=3)
+    img.save(os.path.join(OUTD, "kadr3_krupno.png"))
+    print("ok")

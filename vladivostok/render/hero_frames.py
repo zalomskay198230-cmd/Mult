@@ -1,4 +1,4 @@
-"""Кадры героя «Влада под водой»: сопка-остров (Орлиное гнездо) с хрущёвкой и вышкой связи, герой на крыше, крупный план.
+"""Кадры героя «Влада под водой»: сопка-остров (Орлиное гнездо) с частным домиком и вышкой связи, герой на крыше, крупный план.
 python3 hero_frames.py <out_dir>"""
 import sys, math, random, os
 sys.path.insert(0, "/home/user/Mult/den365/render")
@@ -66,6 +66,40 @@ def khrush(d, x0, base, w=300, floors=5, lit=(1, 3, 7, 12)):
     return base - fh * floors - 12
 
 
+def domik(d, x0, base, s=1.0, lit=True):
+    """частный домик: обшивка доской, двускатная жестяная крыша, труба, ставни, крыльцо, забор, бочка, поленница"""
+    w, h = 220 * s, 120 * s
+    d.rectangle([x0, base - h, x0 + w, base], fill=(150, 112, 78), outline=OUT, width=3)
+    for k in range(1, 8):
+        y = base - h + k * h / 8
+        d.line([x0 + 3, y, x0 + w - 3, y], fill=(126, 92, 62), width=2)
+    d.rectangle([x0 + w * .62, base - h - 92 * s, x0 + w * .62 + 22 * s, base - h - 30 * s], fill=(120, 70, 60), outline=OUT, width=2)   # труба
+    d.polygon([(x0 - 18 * s, base - h), (x0 + w / 2, base - h - 86 * s), (x0 + w + 18 * s, base - h)], fill=(150, 46, 40), outline=OUT)
+    for k in range(1, 6):
+        d.line([x0 - 18 * s + k * (w + 36 * s) / 12, base - h - k * 86 * s / 6, x0 - 18 * s + k * (w + 36 * s) / 12, base - h], fill=(126, 36, 32), width=2)
+    d.polygon([(x0 + w / 2 - 22 * s, base - h - 24 * s), (x0 + w / 2 + 22 * s, base - h - 24 * s), (x0 + w / 2, base - h - 60 * s)], fill=(40, 46, 60), outline=OUT)   # слуховое окно
+    for i, wx in enumerate((x0 + 22 * s, x0 + 92 * s)):
+        on = lit and i == 0
+        d.rectangle([wx, base - h + 30 * s, wx + 44 * s, base - h + 76 * s], fill=(255, 214, 130) if on else (40, 46, 60), outline=OUT, width=3)
+        d.line([wx + 22 * s, base - h + 30 * s, wx + 22 * s, base - h + 76 * s], fill=OUT, width=2)
+        d.line([wx, base - h + 53 * s, wx + 44 * s, base - h + 53 * s], fill=OUT, width=2)
+        for sx in (wx - 14 * s, wx + 44 * s):   # ставни
+            d.rectangle([sx, base - h + 28 * s, sx + 14 * s, base - h + 78 * s], fill=(70, 110, 120), outline=OUT, width=2)
+    d.rectangle([x0 + w - 56 * s, base - 84 * s, x0 + w - 16 * s, base], fill=(96, 66, 46), outline=OUT, width=3)   # дверь
+    d.rectangle([x0 + w - 70 * s, base - 4 * s, x0 + w + 4 * s, base + 10 * s], fill=(120, 90, 64), outline=OUT, width=2)   # крыльцо
+    d.rectangle([x0 + w + 20 * s, base - 46 * s, x0 + w + 54 * s, base], fill=(60, 90, 140), outline=OUT, width=3)   # бочка
+    d.line([x0 + w + 20 * s, base - 30 * s, x0 + w + 54 * s, base - 30 * s], fill=OUT, width=2)
+    for k in range(3):   # поленница
+        for j in range(4 - k):
+            cx = x0 - 50 * s + j * 14 * s + k * 7 * s
+            cy = base - 8 * s - k * 13 * s
+            d.ellipse([cx - 7 * s, cy - 7 * s, cx + 7 * s, cy + 7 * s], fill=(190, 150, 100), outline=OUT, width=1.5)
+    for k in range(-3, 20):   # забор
+        fx = x0 - 90 * s + k * 18 * s
+        d.polygon([(fx, base + 4), (fx + 12 * s, base + 4), (fx + 12 * s, base - 40 * s), (fx + 6 * s, base - 48 * s), (fx, base - 40 * s)], fill=(170, 140, 100), outline=OUT)
+    return base - h - 86 * s
+
+
 def sea(d, level, t=0.0, col=(26, 40, 70)):
     pts = [(x, level + 8 * math.sin(x / 40 + t) + 5 * math.sin(x / 17 + t * 2)) for x in range(-10, W + 20, 8)]
     d.polygon(pts + [(W + 20, H), (-10, H)], fill=col)
@@ -102,14 +136,13 @@ d.polygon(hill + [(W + 40, H), (-20, H)], fill=(60, 74, 62))
 for x in range(60, 680, 40):   # кусты на склоне
     y = 900 - 260 * math.exp(-((x - 360) / 210) ** 2)
     d.ellipse([x - 22, y - 16, x + 22, y + 14], fill=(48, 64, 52))
-khrush(d, 180, 680, 260)
-tip = tower(d, 520, 690, 340, .9)
-chibi(d, "vlad", 310, 446, .55, 0, "neutral", 1)   # крошечный герой на крыше
+tip = tower(d, 520, 660, 330, .9)
+domik(d, 200, 668, .95)
+chibi(d, "vlad", 440, 672, .6, 0, "neutral", -1)   # герой во дворе
 sea(d, 840)
 img = img.resize((W, H), Image.LANCZOS)
 glow(img, (tip[0], tip[1]), 26, (255, 40, 30), 1.0)   # красный огонь на вышке
-for x, y in ((236, 554), (330, 600)):
-    glow(img, (x, y), 30, (255, 200, 120), .4)
+glow(img, (240, 600), 34, (255, 200, 120), .5)
 rain(img)
 caption(img, "ОРЛИНОЕ ГНЕЗДО", y=110)
 d2 = ImageDraw.Draw(img)
@@ -118,18 +151,18 @@ d2.rounded_rectangle([W / 2 - 150, 192, W / 2 + 150, 242], radius=25, fill=(150,
 d2.text((W / 2 - f.getlength("ТЕПЕРЬ ОСТРОВ") / 2, 200), "ТЕПЕРЬ ОСТРОВ", font=f, fill=(255, 255, 255))
 img.save(os.path.join(OUTD, "kadr1_ostrov.png"))
 
-# --- кадр 2: герой на крыше у вышки, смотрит на воду ---
+# --- кадр 2: герой во дворе у дома, за забором — море, рядом вышка ---
 img = Image.new("RGB", (W * K, H * K))
 d = SD(img, 0, 0, K)
 sky(d, (24, 28, 40), (90, 96, 116))
 sea(d, 700, 1.0)
 for x0, y0 in ((60, 690), (420, 700), (600, 690)):   # торчащие из воды крыши
     d.rectangle([x0, y0 - 30, x0 + 90, y0 + 10], fill=(110, 100, 96), outline=OUT, width=3)
-d.polygon([(0, 1280), (0, 900), (W, 900), (W, 1280)], fill=(100, 96, 94))      # крыша хрущёвки
-d.rectangle([0, 892, W, 906], fill=(70, 66, 64))
-d.rectangle([40, 820, 130, 900], fill=(130, 124, 118), outline=OUT, width=3)    # выход на крышу
-tip = tower(d, 590, 900, 760, 1.4)
-chibi(d, "vlad", 300, 1080, 2.6, .2, "neutral", -1)
+d.polygon([(0, 1280), (0, 860), (W, 880), (W, 1280)], fill=(70, 90, 64))      # двор, трава
+tip = tower(d, 610, 880, 720, 1.3)
+top = domik(d, -60, 880, 1.7)
+d.rectangle([0, 1000, W, 1280], fill=(84, 76, 66))      # тропинка/земля у крыльца
+chibi(d, "vlad", 420, 1120, 2.6, .2, "neutral", -1)
 img = img.resize((W, H), Image.LANCZOS)
 glow(img, (tip[0], tip[1]), 30, (255, 40, 30), 1.0)
 rain(img, seed=2)

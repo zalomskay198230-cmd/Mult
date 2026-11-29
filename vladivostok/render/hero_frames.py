@@ -94,8 +94,8 @@ def domik(d, x0, base, s=1.0, lit=True):
             cx = x0 - 50 * s + j * 14 * s + k * 7 * s
             cy = base - 8 * s - k * 13 * s
             d.ellipse([cx - 7 * s, cy - 7 * s, cx + 7 * s, cy + 7 * s], fill=(190, 150, 100), outline=OUT, width=1.5)
-    for k in range(-3, 20):   # забор
-        fx = x0 - 90 * s + k * 18 * s
+    for k in range(-2, 17):   # забор
+        fx = x0 - 70 * s + k * 18 * s
         d.polygon([(fx, base + 4), (fx + 12 * s, base + 4), (fx + 12 * s, base - 40 * s), (fx + 6 * s, base - 48 * s), (fx, base - 40 * s)], fill=(170, 140, 100), outline=OUT)
     return base - h - 86 * s
 
@@ -131,18 +131,19 @@ d = SD(img, 0, 0, K)
 sky(d)
 for x0, w_, h_ in ((40, 90, 40), (600, 120, 50)):   # далёкие острова-сопки
     d.ellipse([x0, 840 - h_, x0 + w_, 840 + h_], fill=(50, 56, 72))
-hill = [(x, 900 - 260 * math.exp(-((x - 360) / 210) ** 2)) for x in range(-20, W + 40, 10)]
+HILLY = lambda x: 900 - 236 / (1 + ((x - 360) / 270) ** 6)
+hill = [(x, HILLY(x)) for x in range(-20, W + 40, 10)]
 d.polygon(hill + [(W + 40, H), (-20, H)], fill=(60, 74, 62))
-for x in range(60, 680, 40):   # кусты на склоне
-    y = 900 - 260 * math.exp(-((x - 360) / 210) ** 2)
+for x in (40, 70, 100, 620, 650, 680):   # кусты на склонах
+    y = HILLY(x)
     d.ellipse([x - 22, y - 16, x + 22, y + 14], fill=(48, 64, 52))
-tip = tower(d, 520, 660, 330, .9)
-domik(d, 200, 668, .95)
-chibi(d, "vlad", 440, 672, .6, 0, "neutral", -1)   # герой во дворе
+tip = tower(d, 545, 668, 320, .85)
+domik(d, 220, 666, .85)
+chibi(d, "vlad", 440, 668, .6, 0, "neutral", -1)   # герой во дворе
 sea(d, 840)
 img = img.resize((W, H), Image.LANCZOS)
 glow(img, (tip[0], tip[1]), 26, (255, 40, 30), 1.0)   # красный огонь на вышке
-glow(img, (240, 600), 34, (255, 200, 120), .5)
+glow(img, (258, 612), 30, (255, 200, 120), .5)
 rain(img)
 caption(img, "ОРЛИНОЕ ГНЕЗДО", y=110)
 d2 = ImageDraw.Draw(img)

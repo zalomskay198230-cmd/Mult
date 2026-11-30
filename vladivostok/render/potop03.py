@@ -298,25 +298,37 @@ def seagull(d, x, y, s, t, ph=0.0):
 
 
 def card_dive():
+    """затопленная «Пятёрочка»: зелёный фасад, красный круг с пятёркой, витрины с полками; герой в акваланге"""
     img = Image.new("RGB", (W * SK, H * SK))
     d = SD(img, 0, 0, SK)
     for y in range(0, H, 6):
         k = y / H
         d.rectangle([0, y, W, y + 6], fill=(int(30 - 20 * k), int(90 - 50 * k), int(140 - 70 * k)))
-    d.rectangle([60, 520, 660, 1100], fill=(110, 110, 104), outline=OUT, width=5)   # затопленный магазин
-    d.rectangle([60, 440, 660, 520], fill=(200, 40, 40), outline=OUT, width=5)
-    d.text((170, 450), "ПРОДУКТЫ", font=F(110, FONT_SUB), fill=(250, 240, 220))
-    for r in range(3):
-        d.rectangle([100, 620 + r * 140, 620, 640 + r * 140], fill=(150, 120, 90), outline=OUT, width=3)
-        for c in range(9):
-            d.rounded_rectangle([110 + c * 56, 560 + r * 140, 150 + c * 56, 618 + r * 140], radius=6, fill=(190, 200, 210), outline=OUT, width=2)
-    chibi(d, "vlad", 380, 1220, 2.0, 0, "angry", -1)
-    scuba(d, 300, 1140, .8)
+    d.rectangle([20, 560, 700, 1140], fill=(70, 74, 72), outline=OUT, width=5)          # стены
+    d.rectangle([20, 440, 700, 560], fill=(60, 150, 50), outline=OUT, width=5)          # зелёный козырёк
+    for x in range(20, 700, 68):
+        d.line([x, 440, x, 560], fill=(50, 128, 42), width=4)
+    d.ellipse([60, 448, 164, 552], fill=(220, 30, 36), outline=(250, 250, 250), width=6)  # красный круг
+    f5 = F(84, FONT_SUB); bb = f5.getbbox("5")
+    d.text((112 - (bb[0] + bb[2]) / 2, 500 - (bb[1] + bb[3]) / 2), "5", font=f5, fill=(255, 255, 255))
+    d.text((184, 462), "Пятёрочка", font=F(68, FONT_SUB), fill=(255, 255, 255))
+    for k in range(4):                                                                    # витрины
+        x0 = 50 + k * 162
+        d.rectangle([x0, 600, x0 + 146, 1100], fill=(40, 70, 90), outline=OUT, width=4)
+        for r in range(4):
+            y = 680 + r * 110
+            d.rectangle([x0 + 8, y, x0 + 138, y + 10], fill=(160, 140, 110))
+            for c in range(4):
+                col = [(200, 60, 50), (230, 190, 60), (190, 200, 210), (80, 160, 90)][(c + r + k) % 4]
+                d.rounded_rectangle([x0 + 14 + c * 31, y - 42, x0 + 38 + c * 31, y], radius=5, fill=col, outline=OUT, width=2)
+    chibi(d, "vlad", 380, 1240, 2.0, 0, "angry", -1)
+    scuba(d, 300, 1160, .8)
     r = random.Random(2)
-    for _ in range(14):
-        x, y = r.uniform(300, 460), r.uniform(400, 1000)
+    for _ in range(16):
+        x, y = r.uniform(300, 470), r.uniform(380, 1050)
         d.ellipse([x - 8, y - 8, x + 8, y + 8], outline=(200, 230, 250), width=3)
-    return img.resize((W, H), Image.LANCZOS)
+    img = img.resize((W, H), Image.LANCZOS)
+    return Image.blend(img, Image.new("RGB", (W, H), (20, 70, 110)), .18)   # толща воды
 
 
 def card_gulls(t=0.0):

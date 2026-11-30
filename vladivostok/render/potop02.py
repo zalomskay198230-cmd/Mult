@@ -171,7 +171,7 @@ def k03(t, L, cue):   # уплыли к соседней сопке, оттуд�
     return img
 
 
-def room(t, fire=0.0, radio=0.0, face="neutral", frost_k=0.0, logs=False, zoom_radio=False):
+def room(t, fire=0.0, radio=0.0, face="neutral", frost_k=0.0, logs=False, zoom_radio=False, hero=True, extra=None):
     img = Image.new("RGB", (W * SK, H * SK))
     d = SD(img, 0, 0, SK)
     d.rectangle([0, 0, W, H], fill=(92, 70, 52))
@@ -207,7 +207,10 @@ def room(t, fire=0.0, radio=0.0, face="neutral", frost_k=0.0, logs=False, zoom_r
         d.line([146, 628 + k * 12, 194, 628 + k * 12], fill=(80, 74, 70), width=2)
     d.rectangle([214, 620, 288, 650], fill=(255, 200, 90) if radio > 0 else (60, 56, 50), outline=OUT, width=3)
     d.line([290, 600, 360, 470], fill=(170, 170, 176), width=4)
-    chibi(d, "vlad", 420, 1060, 2.6, t, face, -1)
+    if extra:
+        extra(d)
+    if hero:
+        chibi(d, "vlad", 420, 1060, 2.6, t, face, -1)
     img = img.resize((W, H), Image.LANCZOS)
     if fire > .05:
         glow(img, (sx, 780), 260, (255, 150, 60), .5 * fire)
@@ -277,7 +280,7 @@ def k07(t, L, cue):   # вышел во двор — свой дым, единс
     return img
 
 
-def panorama(t, lights=0.0):
+def panorama(t, lights=0.0, smoke_k=1.0):
     """ночь: тёмная вода, силуэты сопок-островов, справа свой остров с дымом; огни лодок плывут к нему"""
     img = Image.new("RGB", (W * SK, H * SK))
     d = SD(img, 0, 0, SK)
@@ -294,7 +297,8 @@ def panorama(t, lights=0.0):
     d.polygon([(562, 500), (605, 470), (648, 500)], fill=(60, 30, 28))
     img = img.resize((W, H), Image.LANCZOS)
     glow(img, (590, 515), 26, (255, 170, 80), .9)
-    smoke(img, 622, 470, t, .8, tall=1.3)
+    if smoke_k > 0:
+        smoke(img, 622, 470, t, .8 * smoke_k, tall=1.3 * smoke_k)
     if lights > 0:
         rr = random.Random(3)
         n = int(3 + 12 * lights)

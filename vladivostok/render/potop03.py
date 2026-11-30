@@ -99,25 +99,42 @@ def k02(t, L, cue):
     return img
 
 
+_LYING = {}
+
+
+def lying_hero(face="sad"):
+    """герой лёжа: рисуем стоя на отдельном холсте и поворачиваем — голова вправо (к печке)"""
+    if face not in _LYING:
+        tmp = Image.new("RGBA", (800, 1000), (0, 0, 0, 0))
+        chibi(SD(tmp, 0, 0, 2), "vlad", 200, 480, 1.7, .5, face, 0, shadow=False)
+        tmp = tmp.crop(tmp.getbbox()).rotate(-90, expand=True, resample=Image.BICUBIC)
+        _LYING[face] = tmp
+    return _LYING[face]
+
+
 def bed(d, t, cover=1.0):
-    """кровать у печки, гора одеял, торчат глаза героя"""
-    d.rectangle([300, 860, 700, 900], fill=(120, 84, 56), outline=OUT, width=4)
-    d.line([310, 900, 310, 980], fill=(100, 70, 48), width=12); d.line([690, 900, 690, 980], fill=(100, 70, 48), width=12)
-    chibi(d, "vlad", 420, 980, 2.4, t, "sad", 1)
-    if cover > 0:
-        cols = [(170, 60, 60), (70, 110, 150), (200, 170, 90), (90, 120, 80), (140, 100, 150)]
-        n = int(1 + 4 * cover)
-        for i in range(n):
-            y0 = 900 - 60 - i * 34
-            d.rounded_rectangle([300 - i * 6, y0 - 40, 700 + i * 4, 900], radius=40, fill=cols[i % 5], outline=OUT, width=4)
-            for k in range(4):   # клетка на пледе
-                d.line([340 + k * 90, y0 - 30, 340 + k * 90, 890], fill=tuple(int(c * .85) for c in cols[i % 5]), width=4)
-        if cover >= .99:   # из-под одеял только глаза
-            d.rounded_rectangle([360, 660, 480, 720], radius=24, fill=(234, 190, 156), outline=OUT, width=3)
-            for ex in (395, 445):
-                d.ellipse([ex - 12, 676, ex + 12, 700], fill=WHITE, outline=OUT, width=2)
-                d.ellipse([ex - 5, 682, ex + 5, 694], fill=OUT)
-            d.rounded_rectangle([340, 640, 500, 672], radius=14, fill=(52, 70, 96), outline=OUT, width=3)   # шапка
+    """кровать у печки: герой лежит, голова на подушке; одеяла ложатся сверху по одному"""
+    canvas = d.d._image
+    d.rectangle([180, 870, 660, 900], fill=(120, 84, 56), outline=OUT, width=4)          # рама
+    d.line([192, 900, 192, 980], fill=(100, 70, 48), width=12); d.line([648, 900, 648, 980], fill=(100, 70, 48), width=12)
+    d.rectangle([170, 800, 192, 900], fill=(120, 84, 56), outline=OUT, width=3)           # спинки
+    d.rectangle([648, 780, 670, 900], fill=(120, 84, 56), outline=OUT, width=3)
+    d.rounded_rectangle([192, 846, 648, 874], radius=10, fill=(214, 210, 200), outline=OUT, width=3)   # матрас
+    d.rounded_rectangle([556, 812, 644, 852], radius=18, fill=(236, 234, 226), outline=OUT, width=3)   # подушка
+    hero = lying_hero("sad")
+    hw, hh = hero.size
+    x = int(648 * 2 - hw - 6)
+    y = int(852 * 2 - hh + 16)
+    canvas.paste(hero, (x, y), hero)
+    cols = [(170, 60, 60), (70, 110, 150), (200, 170, 90), (90, 120, 80), (140, 100, 150)]
+    n = int(round(5 * cover))
+    body_top = (y + 0) / 2                 # верх тела в мировых координатах
+    head_x = (x + hw * .62) / 2            # левая граница головы (по горизонтали)
+    for i in range(n):   # одеяла: горкой поверх всего тела до подбородка, каждый слой выше
+        top = body_top + 10 - i * 9
+        d.rounded_rectangle([196 - i * 2, top, head_x - i * 3, 880], radius=34, fill=cols[i % 5], outline=OUT, width=3)
+        for k in range(6):
+            d.line([224 + k * 56, top + 8, 224 + k * 56, 876], fill=tuple(int(c * .85) for c in cols[i % 5]), width=3)
 
 
 def k03(t, L, cue):   # одеяла, кровать к печке

@@ -111,7 +111,7 @@ def k01(t, L, cue):   # карта: море заливает Влад
     return MR.frame(int(t * MR.FPS))
 
 
-def island(t, k_tower=0.0):
+def island(t, k_tower=0.0, hero=True):
     img = Image.new("RGB", (W * SK, H * SK))
     d = SD(img, 0, 0, SK)
     HF.sky(d)
@@ -123,7 +123,8 @@ def island(t, k_tower=0.0):
         d.ellipse([x - 22, y - 16, x + 22, y + 14], fill=(48, 64, 52))
     tip = HF.tower(d, 545, 666, 320, .85)
     HF.domik(d, 220, 664, .85)
-    chibi(d, "vlad", 440, 666, .6, t, "neutral", -1)
+    if hero:
+        chibi(d, "vlad", 440, 666, .6, t, "neutral", -1)
     HF.sea(d, 840, t * 1.5)
     img = img.resize((W, H), Image.LANCZOS)
     blink = .6 + .4 * (math.sin(t * 5) > 0)

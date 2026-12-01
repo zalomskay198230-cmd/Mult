@@ -86,11 +86,11 @@ def HILLY(x):
     return 900 - 236 * (1.0 if abs(x - 360) < 225 else math.exp(-((abs(x - 360) - 225) / 85) ** 2))
 
 
-def boat(d, x, y, s, t, wave=True, axe=True, look_tower=False, n=3):
+def boat(d, x, y, s, t, wave=True, axe=True, look_tower=False, n=3, crew=None):
     """лодка с тремя мужиками; y — ватерлиния"""
     bob = 6 * s * math.sin(t * 2.4)
     y = y + bob
-    who = ["m3", "m1", "m2"][:n]
+    who = crew or ["m3", "m1", "m2"][:n]
     for i, w in enumerate(who):
         cx = x + (i - 1) * 44 * s
         arm = "up" if wave and w != "m1" else None

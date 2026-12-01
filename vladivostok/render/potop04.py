@@ -24,6 +24,27 @@ YEL, RED, WHITE, GREEN = P1.YEL, P1.RED, P1.WHITE, P1.GREEN
 pill, big, push, SK = P1.pill, P1.big, P1.push, P1.SK
 WATER = (20, 70, 110)
 
+# разношёрстная толпа выживших: разные причёски, бороды, очки, одежда, возраст
+import flatworld as FW
+_SK = [(236, 196, 172), (226, 180, 146), (206, 160, 124), (180, 130, 96), (240, 206, 182)]
+_HAIR = [(40, 32, 28), (120, 80, 44), (210, 180, 120), (160, 60, 40), (200, 200, 206), (70, 50, 40)]
+_TOP = [(60, 110, 170), (190, 70, 60), (90, 140, 80), (230, 190, 70), (130, 90, 160), (80, 80, 90), (220, 120, 50), (60, 150, 150)]
+_PANTS = [(46, 48, 60), (70, 60, 50), (40, 60, 90), (90, 90, 96)]
+_STY = ["short", "long", "spiky", "bun", "bald", "short", "long", "bun"]
+CROWD = []
+_r = random.Random(11)
+for i in range(18):
+    sty = _STY[i % len(_STY)]
+    old = i % 7 == 3
+    c = dict(skin=_r.choice(_SK), hair=(200, 200, 206) if old else _r.choice(_HAIR), top=_TOP[i % len(_TOP)],
+             pants=_r.choice(_PANTS), shoes=_r.choice([(40, 36, 34), (230, 230, 232), (120, 60, 40)]), style=sty)
+    if sty in ("short", "spiky", "bald") and i % 3 == 0:
+        c["beard"] = (200, 200, 206) if old else c["hair"]
+    if i % 5 == 2:
+        c["glasses"] = True
+    FW.CHAR[f"c{i}"] = c
+    CROWD.append((f"c{i}", .3 if i % 6 == 5 else (.4 if old else _r.uniform(.42, .5))))   # дети ниже, старики чуть ниже
+
 LINES = {
     "01": "Три дня назад я ^обманул^ весь затопленный город. Сегодня он пришёл *за мной*.",
     "02": "Вы выбрали — *нырять* в Пятёрочку.",
@@ -250,13 +271,15 @@ def surface_island(t, boats=0, people=0, smoke=True):
         lay = Image.new("RGBA", (W * SK, H * SK), (0, 0, 0, 0))
         d = SD(lay, 0, 0, SK)
         rr = random.Random(6)
-        for i in range(people):   # люди на острове
+        for i in range(people):   # люди на острове — все разные
             x = 150 + i * (440 / max(1, people)) + rr.uniform(-8, 8)
-            chibi(d, ["m1", "m2", "m3"][i % 3], x, 666, .45, t + i, "neutral", rr.choice((-1, 1)))
-        for i in range(boats):    # лодки у берега
+            who, sc = CROWD[i % len(CROWD)]
+            chibi(d, who, x, 666, sc, t + i, ["neutral", "smile", "sad"][i % 3], rr.choice((-1, 1)), arm="up" if i % 5 == 1 else None)
+        for i in range(boats):    # лодки у берега, в каждой свой экипаж
             x = 40 + (i % 8) * 92 + rr.uniform(-10, 10)
             y = 850 + (i // 8) * 70 + rr.uniform(-6, 6)
-            P1.boat(d, x, y, .45, t + i, wave=False, axe=False, n=1 + i % 3)
+            crew = [CROWD[(i * 3 + j + 5) % len(CROWD)][0] for j in range(1 + i % 3)]
+            P1.boat(d, x, y, .45, t + i, wave=i % 4 == 0, axe=False, crew=crew)
         lay = lay.resize((W, H), Image.LANCZOS)
         img.paste(lay, (0, 0), lay)
     if smoke:

@@ -202,7 +202,7 @@ def head_front(d, c, s, blink, t, look=0.0):
     d.polygon(hair, fill=HAIR, outline=INK)
 
 
-def hero(d, hx, hy, t, phase, walk, turn, blink):
+def hero(d, hx, hy, t, phase, walk, turn, blink, carry=None):
     """hx, hy — таз; phase — фаза шага; walk 0..1 — амплитуда шага; turn 0..1 — поворот к камере"""
     s = SS * 1.0
     amp = walk
@@ -231,10 +231,14 @@ def hero(d, hx, hy, t, phase, walk, turn, blink):
     def arm(ph, col, dark=False):
         a_sh = -.55 * amp * math.sin(ph) + .05
         a_el = .25 + .35 * amp * max(0, -math.sin(ph))
+        if carry and not dark:   # несёт тяжёлое: рука прямо вниз, лёгкое покачивание
+            a_sh, a_el = .06 * amp * math.sin(ph) + .02, .05
         el = pt(sh, a_sh, 92 * s)
         wr = pt(el, a_sh + a_el, 84 * s)
         capsule(d, sh, el, 18 * s, 14 * s, col)
         capsule(d, el, wr, 14 * s, 12 * s, col)
+        if carry and not dark:
+            carry(d, wr)
         d.ellipse([wr[0] - 13 * s, wr[1] - 10 * s, wr[0] + 13 * s, wr[1] + 16 * s], fill=SKIN if not dark else SKIN_D, outline=INK, width=int(2 * s))
 
     arm(phase + math.pi, HOOD_D, True)                 # дальние рука и нога

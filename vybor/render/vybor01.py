@@ -99,7 +99,7 @@ def shotgun(d, x, y, s, shells=True):
 
 
 # ---------------- улица (как в демо, но управляемая) ----------------
-def street(t, cam, hero_x, walk=0.0, phase=0.0, turn=0.0, blink=False, zoom=1.0, zc=None, props=None, hero_on=True):
+def street(t, cam, hero_x, walk=0.0, phase=0.0, turn=0.0, blink=False, zoom=1.0, zc=None, props=None, hero_on=True, carry=None, front=None):
     img = Image.new("RGB", (W * SS, H * SS))
     for lay, k in ((S.SKY, .05), (S.FAR, .18), (S.MID, .45), (S.GRD, 1.0)):
         ox = int(-cam * k * SS) - int(80 * SS * k)
@@ -119,7 +119,9 @@ def street(t, cam, hero_x, walk=0.0, phase=0.0, turn=0.0, blink=False, zoom=1.0,
         ImageDraw.Draw(sh_).polygon([(hx - 30 * SS, hy + 240 * SS), (hx + 40 * SS, hy + 240 * SS), (hx - 260 * SS, hy + 330 * SS), (hx - 360 * SS, hy + 320 * SS)], fill=120)
         img.paste((40, 26, 34), (0, 0), sh_.filter(ImageFilter.GaussianBlur(10 * SS)))
         d = ImageDraw.Draw(img)
-        S.hero(d, hx, hy, t, phase, walk, turn, blink)
+        S.hero(d, hx, hy, t, phase, walk, turn, blink, carry=carry)
+    if front:
+        front(d, hx, hy)
     img = img.resize((W, H), Image.LANCZOS)
     img = S.god_rays(img, S.SUN[0] - cam * .05 - 4, S.SUN[1])
     d = ImageDraw.Draw(img, "RGBA")
